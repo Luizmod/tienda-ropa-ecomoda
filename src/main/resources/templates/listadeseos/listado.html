@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+    <head>
+    <th:block th:replace="~{general/fragmentos :: head}"></th:block>
+    <title th:text="#{deseos.tituloPagina}">Lista de deseos - EcoModa</title>
+    <style>
+        body {
+            background-color: #f7f4ee !important;
+        }
+        .deseo-card {
+            background: #fff;
+            border: 1px solid #e0d7cd;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .deseo-img-box {
+            background: #f2ece4;
+            border-radius: 8px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .deseo-img-box img {
+            max-height: 185px;
+            width: auto;
+            object-fit: contain;
+        }
+        .deseo-img-box i {
+            font-size: 3.5rem;
+            color: #9c958f;
+        }
+        .deseo-titulo {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #222;
+            margin-bottom: 4px;
+        }
+        .deseo-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 16px;
+        }
+        .btn-mover {
+            background-color: #2b2825;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-mover:hover {
+            background-color: #403d39;
+            color: #fff;
+        }
+        .btn-quitar {
+            background: #fff;
+            color: #333;
+            border: 1px solid #d5ccc0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-quitar:hover {
+            background-color: #f7f4ee;
+            color: #222;
+        }
+    </style>
+</head>
+<body>
+    <header th:replace="~{general/fragmentos :: header}"></header>
+
+    <main class="container py-4">
+        <div class="mb-4">
+            <h1 class="mb-1" style="font-weight: normal; color: #222;" th:text="#{deseos.titulo}">Lista de deseos</h1>
+            <p class="text-muted mb-0" th:text="#{deseos.contador(${deseos.size()})}">0 prendas guardadas</p>
+        </div>
+
+        <section th:replace="~{general/gestion :: mensajes}"></section>
+
+        <p th:if="${deseos.empty}" class="text-muted" th:text="#{deseos.vacio}">Aún no tienes prendas guardadas en tu lista de deseos.</p>
+
+        <div class="row g-4" th:unless="${deseos.empty}">
+            <div class="col-12 col-md-6 col-lg-4" th:each="item : ${deseos}">
+                <div class="deseo-card">
+                    <div>
+                        <div class="deseo-img-box">
+                            <img th:if="${!#strings.isEmpty(item.prenda.rutaImagen)}"
+                                 th:src="@{${item.prenda.rutaImagen}}"
+                                 th:alt="${item.prenda.nombre}">
+                            <i th:if="${#strings.isEmpty(item.prenda.rutaImagen)}"
+                               class="fa-solid fa-shirt" aria-hidden="true"></i>
+                        </div>
+                        <div class="deseo-titulo" th:text="${item.prenda.nombre}">Prenda</div>
+                        <div class="deseo-meta">
+                            <span th:text="'₡' + ${#numbers.formatDecimal(item.prenda.precio, 1, 'POINT', 0, 'COMMA')}">₡28.000</span>
+                            · <span><span th:text="#{deseos.talla}">Talla</span> <strong th:text="${item.talla}">M</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <form method="post" th:action="@{/listadeseos/mover/{id}(id=${item.idDeseo})}">
+                            <input type="hidden" name="idPrenda" th:value="${item.prenda.idPrenda}">
+                            <input type="hidden" name="talla" th:value="${item.talla}">
+                            <button type="submit" class="btn-mover" th:text="#{deseos.moverCarrito}">Mover al carrito</button>
+                        </form>
+
+                        <form method="post" th:action="@{/listadeseos/eliminar/{id}(id=${item.idDeseo})}">
+                            <button type="submit" class="btn-quitar" th:text="#{deseos.quitar}">Quitar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body>
+</html>
+
+
+
