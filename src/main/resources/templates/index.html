@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+    <!-- Reemplaza este <head> por el fragmento "head" (CSS, meta, título, etc.) -->
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+        <!-- Encabezado/menú común a todas las páginas -->
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container py-4">
+            <section aria-labelledby="titulo-inicio">
+                <div class="inicio-encabezado">
+                    <div>
+                        <h1 id="titulo-inicio" th:text="#{index.portada}"></h1>
+                        <p class="mb-0 text-body-secondary" th:text="#{index.lema}"></p>
+                    </div>
+                    <a class="btn btn-primary" th:href="@{/catalogo/listado}" th:text="#{index.verCatalogo}"></a>
+                </div>
+                <p th:if="${destacadas.empty}" class="mt-3" th:text="#{carrito.catalogo.vacio}"></p>
+                <div class="inicio-seleccion" th:unless="${destacadas.empty}"
+                     th:classappend="|inicio-prendas-${destacadas.size()}|">
+                    <a class="inicio-tarjeta" th:each="registro, iteracion : ${destacadas}" th:with="prenda=${registro.prenda}"
+                       th:classappend="${iteracion.first} ? 'inicio-destacada' : ''"
+                       th:href="@{/catalogo/prenda/{id}(id=${prenda.idPrenda})}">
+                        <span class="catalogo-imagen inicio-imagen" aria-hidden="true"
+                              th:insert="~{carrito/ficha-fragmentos :: foto(${prenda})}"></span>
+                        <span class="inicio-datos">
+                            <span class="inicio-nombre" th:text="${prenda.nombre}"></span>
+                            <strong class="text-nowrap" th:text="|₡ ${#numbers.formatDecimal(prenda.precio,1,2)}|"></strong>
+                            <small th:unless="${registro.disponible()}" class="text-danger"
+                                   th:text="#{carrito.agotado}"></small>
+                        </span>
+                    </a>
+                </div>
+            </section>
+            <nav class="inicio-categorias" th:unless="${categorias.empty}" aria-labelledby="inicio-categorias">
+                <strong id="inicio-categorias" th:text="#{nav.categorias}"></strong>
+                <a th:each="categoria : ${categorias}"
+                   th:href="@{/catalogo/listado(categoria=${categoria.idCategoria})}" th:text="${categoria.nombre}"></a>
+            </nav>
+            <section th:if="${promociones != null and !promociones.empty}" class="mt-4">
+                <h2 th:text="#{promocion.destacadas}"></h2>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <article class="col" th:each="promocion : ${promociones}">
+                        <div class="card h-100">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <span class="promocion-descuento" th:text="${promocion.descuentoFormateado}"></span>
+                                <div>
+                                    <h3 class="h6 mb-1" th:text="${promocion.nombre}"></h3>
+                                    <p class="small mb-0" th:text="${promocion.descripcion}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <!-- Pie de página común -->
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{usuario/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+    <div th:replace="~{usuario/fragmentos :: titulo}"></div>
+    <nav th:replace="~{usuario/fragmentos :: pestanas('datos')}"></nav>
+    <section th:replace="~{usuario/fragmentos :: mensajes}"></section>
+    <section th:replace="~{usuario/fragmentos :: datos(true)}"></section>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body>
+</html>

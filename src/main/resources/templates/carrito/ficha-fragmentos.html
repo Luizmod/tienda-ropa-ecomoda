@@ -1,0 +1,75 @@
+<th:block th:fragment="foto(prenda)">
+    <img th:unless="${#strings.isEmpty(prenda.rutaImagen)}" th:src="@{${prenda.rutaImagen}}"
+         th:alt="${prenda.nombre}" loading="lazy">
+    <i th:if="${#strings.isEmpty(prenda.rutaImagen)}" class="fa-solid fa-shirt" aria-hidden="true"></i>
+</th:block>
+
+<form th:fragment="selector(registro, origen)" class="selector-variante"
+      th:with="id=${registro.prenda.idPrenda}, inicial=${registro.tallaInicial()}"
+      method="post" th:action="@{/carrito/agregar/{id}(id=${id})}"
+      th:attr="data-agotado=#{carrito.agotado},data-disponibles=#{carrito.disponibles}">
+    <input type="hidden" name="origen" th:value="${origen}">
+    <input type="hidden" name="categoria" th:if="${origen == 'catalogo' and categoriaId != null}" th:value="${categoriaId}">
+    <fieldset class="mb-2">
+        <legend class="h6" th:text="#{catalogo.elegirTalla}"></legend>
+        <div class="d-flex flex-wrap gap-2">
+            <th:block th:each="variante : ${registro.cantidades}">
+                <input type="radio" class="btn-check" name="talla" required th:value="${variante.key}"
+                       th:id="|talla-${id}-${variante.key}|" th:checked="${variante.key == inicial}"
+                       th:attr="data-cantidad=${variante.value},aria-label=${variante.value == 0} ? |${variante.key} · #{carrito.agotado}| : ${variante.key}">
+                <label class="btn btn-outline-primary" th:classappend="${variante.value == 0} ? 'talla-agotada' : ''"
+                       th:for="|talla-${id}-${variante.key}|" th:text="${variante.key}"></label>
+            </th:block>
+        </div>
+    </fieldset>
+    <p class="small mb-3" data-existencias aria-live="polite"
+       th:text="${inicial == null} ? #{carrito.agotado} : |#{carrito.disponibles}: ${registro.cantidades.get(inicial)}|"></p>
+    <div class="d-flex align-items-end gap-2">
+        <div class="cantidad-variante">
+            <label class="form-label small mb-1" th:for="|unidades-${id}|" th:text="#{carrito.cantidad}"></label>
+            <input type="number" class="form-control" name="cantidad" required min="1" value="1"
+                   th:id="|unidades-${id}|" th:disabled="${inicial == null}"
+                   th:max="${inicial == null ? null : registro.cantidades.get(inicial)}">
+        </div>
+        <button type="submit" class="btn btn-primary flex-grow-1" th:disabled="${inicial == null}"
+                th:text="#{carrito.agregar}"></button>
+    </div>
+</form>
+
+<div th:fragment="formularioResena(id, titulo, destino, opinion)" class="modal fade" tabindex="-1"
+     th:id="${id}" th:attr="aria-labelledby=|${id}-titulo|">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" th:action="${destino}">
+            <div class="modal-header">
+                <h2 class="modal-title h5" th:id="|${id}-titulo|" th:text="${titulo}"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+            </div>
+            <div class="modal-body">
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6" th:text="#{resena.calificacion}"></legend>
+                    <div class="selector-estrellas">
+                        <label class="opcion-estrella" th:each="nota : ${#numbers.sequence(0,5)}">
+                            <input class="visually-hidden" type="radio" name="calificacion" required th:value="${nota}"
+                                   th:checked="${opinion != null and nota == opinion.calificacion}">
+                            <span class="estrella-cero" th:if="${nota == 0}" aria-hidden="true">0</span>
+                            <span class="simbolo-estrella" th:unless="${nota == 0}" aria-hidden="true">★</span>
+                            <span class="visually-hidden" th:text="#{resena.nota(${nota})}"></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <label class="form-label" th:for="|${id}-comentario|" th:text="#{resena.comentario}"></label>
+                <textarea class="form-control" name="comentario" th:id="|${id}-comentario|" rows="4" maxlength="500"
+                          required th:text="${opinion == null ? '' : opinion.comentario}"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{accion.cerrar}"></button>
+                <button type="submit" class="btn btn-primary" th:text="#{accion.guardar}"></button>
+            </div>
+        </form>
+    </div></div>
+</div>
+
+<span th:fragment="estrellas(nota)" class="estrellas-resena" aria-hidden="true"
+      th:style="|--calificacion: ${nota * 20}%|">
+    <span>☆☆☆☆☆</span><span class="estrellas-llenas">★★★★★</span>
+</span>

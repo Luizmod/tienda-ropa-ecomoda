@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="mb-0" th:text="#{nav.prendasInventario}"></h1>
+        <a class="btn btn-primary" th:href="@{/prenda/nuevo}" th:text="#{prenda.nuevo}"></a>
+    </div>
+    <section th:replace="~{general/gestion :: mensajes}"></section>
+    <p th:if="${registros.empty}" th:text="#{prenda.vacio}"></p>
+    <div class="table-responsive" th:unless="${registros.empty}">
+        <table class="table align-middle table-hover mb-0 tabla-gestion-catalogo" aria-describedby="leyenda-inventario">
+            <colgroup span="2"></colgroup>
+            <colgroup th:attr="span=${tallas.size()}"></colgroup>
+            <colgroup span="1"></colgroup>
+            <thead>
+                <tr>
+                    <th scope="col" rowspan="2" th:text="#{prenda.nombre}"></th>
+                    <th scope="col" rowspan="2" th:text="#{producto.precio}"></th>
+                    <th scope="colgroup" class="catalogo-unidades text-center" th:colspan="${tallas.size()}"
+                        th:text="#{carrito.disponibles}"></th>
+                    <th scope="col" rowspan="2" th:text="#{accion.acciones}"></th>
+                </tr>
+                <tr>
+                    <th scope="col" class="text-center" th:each="talla : ${tallas}" th:text="${talla}"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="registro : ${registros}" th:with="prenda=${registro.prenda}, id=${registro.prenda.idPrenda}">
+                    <th scope="row">
+                        <span th:text="${prenda.nombre}"></span>
+                        <small class="d-block fw-normal text-body-secondary"
+                               th:text="${prenda.categoria?.nombre} ?: #{prenda.sinCategoria}"></small>
+                    </th>
+                    <td class="text-nowrap" th:text="|₡ ${#numbers.formatDecimal(prenda.precio,1,2)}|"></td>
+                    <td th:each="talla : ${tallas}" th:with="cantidad=${registro.cantidades.get(talla)}" class="text-center"
+                        th:classappend="${cantidad == 0} ? 'text-danger fw-semibold' : ''"
+                        th:text="${cantidad == null ? '—' : cantidad}"></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/prenda/modificar/{id}(id=${id})}"
+                               th:text="#{inventario.editarFicha}"></a>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                    th:attr="data-bs-target=|#inventario-editar-${id}|" th:text="#{inventario.ajustar}"></button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p id="leyenda-inventario" th:unless="${registros.empty}" class="d-flex flex-wrap gap-3 small mt-2 text-body-secondary">
+        <span><strong class="text-danger me-1">0</strong> [[#{carrito.agotado}]]</span>
+        <span><strong class="me-1">—</strong> [[#{inventario.noRegistrada}]]</span>
+    </p>
+
+    <th:block th:each="registro : ${registros}" th:with="id=${registro.prenda.idPrenda}">
+        <div class="modal fade" tabindex="-1" th:id="|inventario-editar-${id}|"
+             th:attr="aria-labelledby=|inventario-editar-titulo-${id}|">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <form method="post" th:action="@{/admin/inventario/{id}/guardar(id=${id})}" data-inventario-editar>
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" th:id="|inventario-editar-titulo-${id}|" th:text="${registro.prenda.nombre}"></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label" th:for="|editar-talla-${id}|" th:text="#{carrito.talla}"></label>
+                        <select class="form-select mb-3" name="talla" required th:id="|editar-talla-${id}|">
+                            <option value="" th:text="#{catalogo.elegirTalla}"></option>
+                            <option th:each="talla : ${tallas}" th:value="${talla}" th:text="${talla}"
+                                    th:attr="data-cantidad=${registro.cantidades.get(talla)}"></option>
+                        </select>
+                        <label class="form-label" th:for="|editar-cantidad-${id}|" th:text="#{carrito.disponibles}"></label>
+                        <input type="number" class="form-control" name="cantidad" min="0" max="2147483647" required
+                               th:id="|editar-cantidad-${id}|">
+                        <p class="mt-2 small text-body-secondary mb-0" th:text="#{inventario.registrarTalla}"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button th:unless="${registro.cantidades.empty}" type="button" class="btn btn-outline-danger me-auto"
+                                data-bs-toggle="modal" th:attr="data-bs-target=|#inventario-borrar-${id}|"
+                                th:text="#{inventario.eliminarTalla}"></button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{accion.cerrar}"></button>
+                        <button type="submit" class="btn btn-primary" th:text="#{accion.guardar}"></button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+        <div th:unless="${registro.cantidades.empty}" class="modal fade" tabindex="-1" th:id="|inventario-borrar-${id}|"
+             th:attr="aria-labelledby=|inventario-borrar-titulo-${id}|">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <form method="post" th:action="@{/admin/inventario/{id}/eliminar(id=${id})}">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" th:id="|inventario-borrar-titulo-${id}|" th:text="#{inventario.eliminarTalla}"></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p th:text="#{inventario.confirmarEliminar(${registro.prenda.nombre})}"></p>
+                        <label class="form-label" th:for="|borrar-talla-${id}|" th:text="#{carrito.talla}"></label>
+                        <select class="form-select" name="talla" required th:id="|borrar-talla-${id}|">
+                            <option value="" th:text="#{catalogo.elegirTalla}"></option>
+                            <option th:each="variante : ${registro.cantidades}" th:value="${variante.key}"
+                                    th:text="|${variante.key} · ${variante.value}|"></option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{accion.cerrar}"></button>
+                        <button type="submit" class="btn btn-danger" th:text="#{accion.eliminar}"></button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+    </th:block>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+<script th:src="@{/js/variantes.js}" defer></script>
+</body>
+</html>

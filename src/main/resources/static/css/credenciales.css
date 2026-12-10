@@ -1,0 +1,32 @@
+.marca .logotipo { font-size: 1.65rem; text-decoration: none; }
+.logotipo i { font-size: .78em; }
+.acceso { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.marca { background: linear-gradient(35deg, #3f3932, var(--oscuro) 65%); color: var(--crema); padding: 4rem; display: flex; flex-direction: column; justify-content: space-between; }
+.marca a { color: var(--crema); }
+.marca h1 { font-size: clamp(2.5rem, 4vw, 4.5rem); max-width: 17ch; }
+.marca p { color: var(--beige); }
+.formulario-acceso { align-self: center; width: min(100%, 30rem); padding: 3rem; margin: auto; }
+label { display: block; margin: 1.2rem 0 .4rem; }
+.formulario-acceso .form-control { padding: .8rem; }
+.formulario-acceso .btn { padding: .7rem 1.2rem; }
+.btn-dark { background: var(--oscuro); border-color: var(--oscuro); }
+.perfil-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.perfil-tarjeta { max-width: 37rem; }
+.perfil-datos dt { margin-top: 1rem; font-size: .875rem; }
+.perfil-datos dd {
+    overflow-wrap: anywhere;
+    margin: .35rem 0 0;
+    padding: .55rem .75rem;
+    background: var(--crema);
+    border: 1px solid var(--borde);
+    border-radius: .375rem;
+}
+.acciones { display: flex; gap: .7rem; flex-wrap: wrap; }
+.perfil-pestanas .nav-link { color: var(--oscuro); }
+.perfil-pestanas .nav-link.active { background: transparent; border-color: transparent transparent var(--oscuro); }
+@media (max-width: 760px) {
+    .acceso, .perfil-columnas { grid-template-columns: 1fr; }
+    .marca { padding: 2rem; gap: 2rem; }
+    .marca h1 { font-size: 2.5rem; max-width: none; }
+    .formulario-acceso { padding: 2rem; }
+}

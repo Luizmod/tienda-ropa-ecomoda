@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://thymeleaf.org">
+    <head th:replace="~{usuario/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+        <main class="container py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                    <h1 th:text="#{notificacion.titulo}"></h1>
+                    <p class="text-body-secondary mb-0" th:text="#{notificacion.subtitulo}"></p>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button class="btn btn-outline-secondary" th:text="#{credenciales.salir}"></button>
+                </form>
+            </div>
+
+            <nav th:replace="~{usuario/fragmentos :: pestanas('notificaciones')}"></nav>
+            <section th:replace="~{usuario/fragmentos :: mensajes}"></section>
+
+            <div class="perfil-columnas">
+                <section class="card perfil-tarjeta p-4">
+                    <h2 class="mb-3" th:text="#{notificacion.mis}"></h2>
+
+                    <div th:if="${#lists.isEmpty(notificaciones)}" class="text-body-secondary py-3" th:text="#{notificacion.vacio}"></div>
+
+                    <div class="list-group list-group-flush" th:unless="${#lists.isEmpty(notificaciones)}">
+                        <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-3"
+                             th:each="n : ${notificaciones}">
+                            <div>
+                                <strong class="d-block" th:text="${n.titulo}"></strong>
+                                <small class="text-body-secondary" th:text="${#temporals.format(n.fecha, 'dd/MM/yyyy')}"></small>
+                            </div>
+                            <form th:if="${n.fechaLectura == null}" th:action="@{/notificacion/leer/{id}(id=${n.idNotificacion})}" method="post">
+                                <button type="submit" class="btn btn-dark btn-sm rounded-pill px-3" th:title="#{notificacion.marcarLeida}">
+                                    &bull; <span th:text="#{notificacion.nueva}"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card p-4">
+                    <h2 class="mb-3" th:text="#{notificacion.configuracion}"></h2>
+
+                    <form th:action="@{/notificacion/preferencias}" method="post">
+                        <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-3 border-bottom">
+                            <label class="form-check-label" for="pedidos" th:text="#{notificacion.pedidos}"></label>
+                            <input class="form-check-input ms-0" style="width: 2.5em; height: 1.3em;" type="checkbox" role="switch" id="pedidos" name="pedidos"
+                                   th:checked="${preferencias['PEDIDOS']}" onchange="this.form.submit()">
+                        </div>
+
+                        <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-3 border-bottom">
+                            <label class="form-check-label" for="promociones" th:text="#{notificacion.promociones}"></label>
+                            <input class="form-check-input ms-0" style="width: 2.5em; height: 1.3em;" type="checkbox" role="switch" id="promociones" name="promociones"
+                                   th:checked="${preferencias['PROMOCIONES']}" onchange="this.form.submit()">
+                        </div>
+
+                        <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-3 mb-4">
+                            <label class="form-check-label" for="novedades" th:text="#{notificacion.novedades}"></label>
+                            <input class="form-check-input ms-0" style="width: 2.5em; height: 1.3em;" type="checkbox" role="switch" id="novedades" name="novedades"
+                                   th:checked="${preferencias['NOVEDADES']}" onchange="this.form.submit()">
+                        </div>
+                    </form>
+
+                    <form th:action="@{/notificacion/restablecer}" method="post">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm" th:text="#{notificacion.restablecer}"></button>
+                    </form>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
