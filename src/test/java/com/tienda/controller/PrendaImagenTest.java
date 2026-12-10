@@ -60,7 +60,7 @@ class PrendaImagenTest {
                 .param("nombre", "Camiseta").param("descripcion", "Algodón")
                 .param("precio", "8500").param("talla", "M").param("cantidad", "8");
         mvc.perform(solicitud).andExpect(status().isForbidden());
-        mvc.perform(solicitud.with(csrf())).andExpect(redirectedUrl("/prenda/listado"));
+        mvc.perform(solicitud.with(csrf())).andExpect(redirectedUrl("/admin/inventario"));
         verify(prendas).guardar(isNull(), argThat(formulario -> formulario.nombre().equals("Camiseta")), eq(imagen));
     }
 

@@ -6,11 +6,11 @@ import com.tienda.service.CarritoService;
 import com.tienda.service.CarritoService.CarritoException;
 import com.tienda.service.CarritoService.CarritoInvitado;
 import com.tienda.service.CuponService;
+import com.tienda.service.PedidoService;
 import com.tienda.service.UsuarioAutenticado;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -35,12 +35,7 @@ public class CarritoController {
     private final CarritoService servicio;
     private final CuponService cupones;
     private final MessageSource mensajes;
-
-    @GetMapping("/catalogo/listado")
-    public String catalogo(Model modelo) {
-        modelo.addAttribute("variantes", servicio.catalogo());
-        return "carrito/catalogo";
-    }
+    private final PedidoService pedidos;
 
     @GetMapping({"/carrito/listado", "/carrito/cupon"})
     public String listar(@AuthenticationPrincipal UsuarioAutenticado usuario, HttpSession sesion,
@@ -70,8 +65,7 @@ public class CarritoController {
             modelo.addAttribute("cuponesAsignados", cupones.listarAsignados(usuario.getIdUsuario()));
             var aplicado = cuponAplicado(usuario.getIdUsuario(), sesion);
             if (aplicado != null) {
-                descuento = subtotal.multiply(aplicado.getPorcentaje()).movePointLeft(2)
-                        .setScale(2, RoundingMode.HALF_UP);
+                descuento = cupones.calcularDescuento(aplicado, subtotal);
                 modelo.addAttribute("cuponAplicado", aplicado);
             }
         }
@@ -80,7 +74,26 @@ public class CarritoController {
         modelo.addAttribute("descuento", descuento);
         modelo.addAttribute("total", subtotal.subtract(descuento));
         modelo.addAttribute("revisandoCompra", revisandoCompra);
+        if (revisandoCompra && !lineas.isEmpty()) {
+            modelo.addAttribute("opcionesPedido", pedidos.opciones(usuario.getIdUsuario()));
+        }
         return "carrito/listado";
+    }
+
+    @PostMapping("/carrito/compra/confirmar")
+    public String confirmarPedido(@AuthenticationPrincipal UsuarioAutenticado usuario, HttpSession sesion,
+            @RequestParam Long direccion, @RequestParam Long metodo, RedirectAttributes atributos, Locale idioma) {
+        Long pedido;
+        try {
+            pedido = pedidos.confirmar(usuario.getIdUsuario(), direccion, metodo,
+                    (String) sesion.getAttribute(CUPON_APLICADO));
+        } catch (CarritoException ex) {
+            atributos.addFlashAttribute("error", mensajes.getMessage(ex.getMessage(), null, idioma));
+            return "redirect:/carrito/compra";
+        }
+        sesion.removeAttribute(CUPON_APLICADO);
+        atributos.addFlashAttribute("todoOk", mensajes.getMessage("pedido.confirmado", new Object[]{pedido}, idioma));
+        return "redirect:/perfil/ordenes/" + pedido;
     }
 
     @PostMapping("/carrito/cupon/aplicar")
@@ -106,13 +119,30 @@ public class CarritoController {
     @PostMapping("/carrito/agregar/{idPrenda}")
     public String agregar(@AuthenticationPrincipal UsuarioAutenticado usuario, HttpSession sesion,
             @PathVariable Long idPrenda,
-            @RequestParam String talla, RedirectAttributes atributos, Locale idioma) {
-        if (usuario == null) {
-            cambiarInvitado(sesion, carrito -> servicio.agregarInvitado(carrito, idPrenda, talla));
-        } else {
-            servicio.agregar(usuario.getIdUsuario(), idPrenda, talla);
+            @RequestParam String talla, @RequestParam(defaultValue = "1") int cantidad,
+            @RequestParam(required = false) String origen, @RequestParam(required = false) Long categoria,
+            RedirectAttributes atributos, Locale idioma) {
+        String destino = switch (origen == null ? "" : origen) {
+            case "catalogo" -> {
+                if (categoria != null) {
+                    atributos.addAttribute("categoria", categoria);
+                }
+                yield "redirect:/catalogo/listado";
+            }
+            case "ficha" -> "redirect:/catalogo/prenda/" + idPrenda;
+            default -> LISTADO;
+        };
+        try {
+            if (usuario == null) {
+                cambiarInvitado(sesion, carrito -> servicio.agregarInvitado(carrito, idPrenda, talla, cantidad));
+            } else {
+                servicio.agregar(usuario.getIdUsuario(), idPrenda, talla, cantidad);
+            }
+            atributos.addFlashAttribute("todoOk", mensajes.getMessage("carrito.agregado", null, idioma));
+        } catch (CarritoException ex) {
+            atributos.addFlashAttribute("error", mensajes.getMessage(ex.getMessage(), null, idioma));
         }
-        return exito(atributos, idioma, "carrito.agregado");
+        return destino;
     }
 
     @GetMapping("/carrito/modifica/{idLinea}")

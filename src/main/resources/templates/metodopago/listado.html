@@ -22,9 +22,9 @@
             <tbody>
                 <tr th:each="registro : ${registros}">
                     <th scope="row" th:text="${#messages.msg('metodopago.tipo.' + registro.tipo.name())}"></th>
-                    <td>
-                        <span th:if="${registro.ultimosCuatro != null}" th:text="|${registro.titular} · •••• ${registro.ultimosCuatro}|"></span>
-                        <span th:if="${registro.telefonoSinpe != null}" th:text="${registro.telefonoSinpe}"></span>
+                    <td th:switch="${registro.tipo.name()}">
+                        <span th:case="'TARJETA'" th:text="|${registro.titular} · •••• ${registro.ultimosCuatro}|"></span>
+                        <span th:case="'SINPE_MOVIL'" th:text="${registro.telefonoSinpe}"></span>
                     </td>
                     <td>
                         <div th:replace="~{general/gestion :: acciones(

@@ -20,6 +20,8 @@ public interface LineaCarritoRepository extends JpaRepository<LineaCarrito, Long
             """)
     List<LineaCarritoVista> listarPorUsuario(@Param("idUsuario") Long idUsuario);
 
+    List<LineaCarrito> findByIdUsuarioOrderByIdPrendaAscTallaAsc(Long idUsuario);
+
     Optional<LineaCarrito> findByIdLineaAndIdUsuario(Long idLinea, Long idUsuario);
     Optional<LineaCarrito> findByIdUsuarioAndIdPrendaAndTalla(Long idUsuario, Long idPrenda, String talla);
 }

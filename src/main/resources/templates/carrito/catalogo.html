@@ -6,35 +6,49 @@
 <header th:replace="~{general/fragmentos :: header}"></header>
 <main class="container py-4">
     <h1 th:text="#{carrito.catalogo}"></h1>
-    <p th:if="${variantes.empty}" th:text="#{carrito.catalogo.vacio}"></p>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-        <article class="col" th:each="variante : ${variantes}" th:with="prenda=${variante.prenda}">
+    <div th:if="${categoriaId != null}" class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+        <strong th:if="${categoriaNombre != null}" th:text="${categoriaNombre}"></strong>
+        <a th:href="@{/catalogo/listado}" th:text="#{index.verCatalogo}"></a>
+    </div>
+    <section th:replace="~{carrito/fragmentos :: mensajes}"></section>
+    <p th:if="${prendas.empty}" th:text="#{carrito.catalogo.vacio}"></p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+        <article class="col" th:each="registro : ${prendas}" th:with="prenda=${registro.prenda}">
             <div class="card h-100 catalogo-prenda">
-                <div class="catalogo-imagen">
-                    <img th:if="${!#strings.isEmpty(prenda.rutaImagen)}"
-                         th:src="@{${prenda.rutaImagen}}" th:alt="${prenda.nombre}" loading="lazy">
-                    <i th:if="${#strings.isEmpty(prenda.rutaImagen)}" class="fa-solid fa-shirt" aria-hidden="true"></i>
-                </div>
+                <a class="catalogo-imagen" th:href="@{/catalogo/prenda/{id}(id=${prenda.idPrenda})}"
+                   th:attr="aria-label=${prenda.nombre}">
+                    <th:block th:replace="~{carrito/ficha-fragmentos :: foto(${prenda})}"></th:block>
+                </a>
                 <div class="card-body d-flex flex-column">
-                    <h2 class="h5" th:text="${prenda.nombre}"></h2>
+                    <h2 class="h5">
+                        <a th:href="@{/catalogo/prenda/{id}(id=${prenda.idPrenda})}" th:text="${prenda.nombre}"></a>
+                    </h2>
                     <p class="small" th:text="${prenda.descripcion}"></p>
-                    <div class="catalogo-datos mt-auto mb-3">
-                        <span><span th:text="#{carrito.talla}"></span> <strong th:text="${variante.talla}"></strong></span>
-                        <strong th:text="${prenda.precio}"></strong>
-                    </div>
-                    <p class="mb-0" th:if="${variante.cantidad == 0}" th:text="#{carrito.agotado}"></p>
-                    <div th:if="${variante.cantidad > 0}">
-                        <form sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')" method="post"
-                              th:action="@{/carrito/agregar/{id}(id=${prenda.idPrenda})}">
-                            <input type="hidden" name="talla" th:value="${variante.talla}">
-                            <button class="btn btn-primary btn-sm" type="submit" th:text="#{carrito.agregar}"></button>
-                        </form>
+                    <div class="catalogo-datos align-items-center mt-auto">
+                        <strong th:text="|₡ ${#numbers.formatDecimal(prenda.precio,1,2)}|"></strong>
+                        <button th:if="${registro.disponible()}" sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')"
+                                type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                th:attr="data-bs-target=|#compra-${prenda.idPrenda}|" th:text="#{carrito.agregar}"></button>
+                        <span th:unless="${registro.disponible()}" class="text-danger small" th:text="#{carrito.agotado}"></span>
                     </div>
                 </div>
             </div>
+            <th:block sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')" th:if="${registro.disponible()}">
+                <div class="modal fade" tabindex="-1" th:id="|compra-${prenda.idPrenda}|"
+                     th:attr="aria-labelledby=|compra-titulo-${prenda.idPrenda}|">
+                    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" th:id="|compra-titulo-${prenda.idPrenda}|" th:text="${prenda.nombre}"></h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+                        </div>
+                        <div class="modal-body" th:insert="~{carrito/ficha-fragmentos :: selector(${registro}, 'catalogo')}"></div>
+                    </div></div>
+                </div>
+            </th:block>
         </article>
     </div>
 </main>
 <footer th:replace="~{general/fragmentos :: footer}"></footer>
+<script th:src="@{/js/variantes.js}" defer></script>
 </body>
 </html>

@@ -83,7 +83,26 @@
                 <span th:text="#{carrito.totalCompra}"></span>
                 <span th:text="${total}"></span>
             </p>
-            <p th:if="${revisandoCompra}" th:text="#{carrito.compra.pendiente}"></p>
+            <div th:if="${revisandoCompra and opcionesPedido != null}">
+                <a th:if="${opcionesPedido.direcciones.empty}" class="d-block mb-2"
+                   th:href="@{/direccion/listado}" th:text="#{pedido.faltaDireccion}"></a>
+                <a th:if="${opcionesPedido.metodos.empty}" class="d-block mb-2"
+                   th:href="@{/metodopago/listado}" th:text="#{pedido.faltaMetodo}"></a>
+                <form th:if="${!opcionesPedido.direcciones.empty and !opcionesPedido.metodos.empty}"
+                      method="post" th:action="@{/carrito/compra/confirmar}">
+                    <label class="form-label" for="pedido-direccion" th:text="#{pedido.direccion}"></label>
+                    <select class="form-select mb-2" id="pedido-direccion" name="direccion" required>
+                        <option th:each="direccion : ${opcionesPedido.direcciones}"
+                                th:value="${direccion.id}" th:text="${direccion.etiqueta}"></option>
+                    </select>
+                    <label class="form-label" for="pedido-metodo" th:text="#{pedido.metodo}"></label>
+                    <select class="form-select mb-3" id="pedido-metodo" name="metodo" required>
+                        <option th:each="metodo : ${opcionesPedido.metodos}" th:value="${metodo.id}"
+                                th:text="${#messages.msg('metodopago.tipo.' + metodo.etiqueta) + (metodo.referencia == null ? '' : ' •• ' + metodo.referencia)}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-primary" th:text="#{pedido.confirmar}"></button>
+                </form>
+            </div>
             <a th:unless="${revisandoCompra}" class="btn btn-primary"
                th:href="@{/carrito/compra}" th:text="#{carrito.continuarCompra}"></a>
         </aside>

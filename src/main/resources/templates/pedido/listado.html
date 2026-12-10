@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{usuario/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+    <div th:replace="~{usuario/fragmentos :: titulo}"></div>
+    <nav th:replace="~{usuario/fragmentos :: pestanas('ordenes')}"></nav>
+    <h2 th:text="#{pedido.ordenes}"></h2>
+    <p th:if="${ordenes.empty}" th:text="#{pedido.sinOrdenes}"></p>
+    <div class="table-responsive" th:unless="${ordenes.empty}">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col" th:text="#{pedido.orden}"></th>
+                    <th scope="col" th:text="#{pedido.fecha}"></th>
+                    <th scope="col" th:text="#{pedido.estado}"></th>
+                    <th scope="col" class="text-end" th:text="#{carrito.totalCompra}"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="orden : ${ordenes}">
+                    <th scope="row">
+                        <a th:href="@{/perfil/ordenes/{id}(id=${orden.id})}" th:text="#{pedido.numero(${orden.id})}"></a>
+                    </th>
+                    <td><time th:datetime="${orden.fecha}" th:text="${#temporals.format(orden.fecha, 'dd/MM/yyyy HH:mm')}"></time></td>
+                    <td th:text="${#messages.msg('pedido.estado.' + orden.estado)}"></td>
+                    <td class="text-end text-nowrap" th:text="|₡ ${#numbers.formatDecimal(orden.total,1,2)}|"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body>
+</html>

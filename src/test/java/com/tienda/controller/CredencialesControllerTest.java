@@ -29,6 +29,7 @@ class CredencialesControllerTest {
     @MockitoBean private UsuarioService servicio;
     @MockitoBean private UsuarioDetailsService detalles;
     @MockitoBean private PromocionesService promociones;
+    @MockitoBean private InventarioService inventario;
 
     private UsuarioAutenticado cliente() {
         var usuario = new Usuario();
@@ -53,15 +54,16 @@ class CredencialesControllerTest {
 
     @ParameterizedTest
     @CsvSource({
-        "es, Mi perfil, Lo esencial se queda contigo.",
-        "en, My profile, The essentials stay with you.",
-        "fr, Mon profil, L’essentiel reste avec vous.",
-        "pt, Meu perfil, O essencial fica com você."
+        "es, Mi perfil, Encuentra tu próxima prenda",
+        "en, My profile, Find your next piece",
+        "fr, Mon profil, Trouvez votre prochaine pièce",
+        "pt, Meu perfil, Encontre sua próxima peça"
     })
     void cambioDeIdiomaEnPerfilSeConservaAlAbrirInicio(String idioma, String perfil, String portada)
             throws Exception {
         when(servicio.consultar(7L)).thenReturn(new PerfilVista("cliente@example.com"));
         when(promociones.listarVigentes()).thenReturn(List.of());
+        when(inventario.listado()).thenReturn(List.of());
         var sesion = new MockHttpSession();
 
         mvc.perform(get("/perfil").session(sesion).with(user(cliente())).param("lang", idioma))
@@ -73,7 +75,7 @@ class CredencialesControllerTest {
         mvc.perform(get("/").session(sesion).with(user(cliente())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("lang=\"" + idioma + "\"")))
-                .andExpect(content().string(containsString("<h1>" + portada + "</h1>")));
+                .andExpect(content().string(containsString("<h1 id=\"titulo-inicio\">" + portada + "</h1>")));
     }
 
     @Test

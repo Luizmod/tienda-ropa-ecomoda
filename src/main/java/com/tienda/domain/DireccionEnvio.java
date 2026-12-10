@@ -35,4 +35,16 @@ public class DireccionEnvio {
 
     @Column(length = 20)
     private String telefono;
+
+    public DireccionEnvio(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public void actualizar(String provincia, String canton, String distrito, String direccionExacta, String telefono) {
+        this.provincia = provincia;
+        this.canton = canton;
+        this.distrito = distrito;
+        this.direccionExacta = direccionExacta;
+        this.telefono = telefono;
+    }
 }

@@ -5,7 +5,7 @@
 <header th:replace="~{general/fragmentos :: header}"></header>
 <main class="container py-4">
     <div th:replace="~{usuario/fragmentos :: titulo}"></div>
-    <nav th:replace="~{usuario/fragmentos :: pestanas}"></nav>
+    <nav th:replace="~{usuario/fragmentos :: pestanas('datos')}"></nav>
     <section class="card perfil-tarjeta p-4">
         <h2 th:text="#{credenciales.eliminar.pregunta}"></h2>
         <p th:text="#{credenciales.eliminar.aviso}"></p>

@@ -29,6 +29,29 @@ FROM (
 JOIN categoria c ON c.nombre = muestra.categoria
 WHERE NOT EXISTS (SELECT 1 FROM prenda p WHERE p.nombre = muestra.nombre);
 
+-- Fotos ilustrativas para las prendas de ejemplo. Conserva cualquier imagen ya asignada.
+-- Camiseta de algodón: https://unsplash.com/@jonathan_mg
+-- Camisa de lino: https://www.lexingtoncompany.com/classic-linen-shirt-beige
+-- Chaqueta ligera: https://www.fatface.com/style/su218539/449094
+-- Sudadera con capucha: https://www.houseofblanks.com/products/pullover-hooded-sweatshirt-heather-grey
+-- Jeans de corte recto: https://www.everlane.com/products/mens-classic-straight-fit-jean-dark-indigo
+-- Pantalón cargo: https://www.gap.co.jp/gap/essential-straight-cargo-pants/566374066.html
+-- Vestido midi: https://www.endource.com/product/and-other-stories-strappy-linen-midi-dress/ZjiC2sD4EAAB6fwR
+-- Falda plisada: https://www.pinkbox.com.pl/pl/p/Spodnica-damska-plisowana-midi-ruda-rozmiar-XL-/4402
+UPDATE prenda p
+JOIN (
+    SELECT 'Camiseta de algodón' AS nombre, '/img/catalogo/camiseta-algodon.webp' AS ruta
+    UNION ALL SELECT 'Camisa de lino', '/img/catalogo/camisa-lino.webp'
+    UNION ALL SELECT 'Chaqueta ligera', '/img/catalogo/chaqueta-ligera.webp'
+    UNION ALL SELECT 'Sudadera con capucha', '/img/catalogo/sudadera-capucha.webp'
+    UNION ALL SELECT 'Jeans de corte recto', '/img/catalogo/jeans-corte-recto.webp'
+    UNION ALL SELECT 'Pantalón cargo', '/img/catalogo/pantalon-cargo.webp'
+    UNION ALL SELECT 'Vestido midi', '/img/catalogo/vestido-midi.webp'
+    UNION ALL SELECT 'Falda plisada', '/img/catalogo/falda-plisada.webp'
+) AS foto ON foto.nombre = p.nombre
+SET p.ruta_imagen = foto.ruta
+WHERE NULLIF(TRIM(p.ruta_imagen), '') IS NULL;
+
 INSERT INTO inventario (id_prenda, talla, cantidad)
 SELECT prendas.id_prenda, variantes.talla, variantes.cantidad
 FROM (
@@ -43,11 +66,11 @@ FROM (
     UNION ALL SELECT 'Sudadera con capucha', 'M', 6
     UNION ALL SELECT 'Sudadera con capucha', 'L', 4
     UNION ALL SELECT 'Sudadera con capucha', 'XL', 2
-    UNION ALL SELECT 'Jeans de corte recto', '28', 5
-    UNION ALL SELECT 'Jeans de corte recto', '30', 8
-    UNION ALL SELECT 'Jeans de corte recto', '32', 3
-    UNION ALL SELECT 'Pantalón cargo', '30', 6
-    UNION ALL SELECT 'Pantalón cargo', '32', 4
+    UNION ALL SELECT 'Jeans de corte recto', 'S', 5
+    UNION ALL SELECT 'Jeans de corte recto', 'M', 8
+    UNION ALL SELECT 'Jeans de corte recto', 'L', 3
+    UNION ALL SELECT 'Pantalón cargo', 'M', 6
+    UNION ALL SELECT 'Pantalón cargo', 'L', 4
     UNION ALL SELECT 'Vestido midi', 'S', 3
     UNION ALL SELECT 'Vestido midi', 'M', 5
     UNION ALL SELECT 'Vestido midi', 'L', 2

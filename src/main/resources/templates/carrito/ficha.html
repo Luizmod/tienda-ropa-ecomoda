@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{general/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4" th:with="prenda=${registro.prenda}, id=${registro.prenda.idPrenda}">
+    <a class="d-inline-block mb-3" th:href="@{/catalogo/listado}" th:text="#{catalogo.volver}"></a>
+    <section th:replace="~{carrito/fragmentos :: mensajes}"></section>
+    <div class="row g-4 g-lg-5">
+        <div class="col-md-6">
+            <div class="catalogo-imagen ficha-imagen">
+                <th:block th:replace="~{carrito/ficha-fragmentos :: foto(${prenda})}"></th:block>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h1 class="mb-2" th:text="${prenda.nombre}"></h1>
+            <a class="d-inline-flex align-items-center flex-wrap gap-2 mb-3 small" href="#resenas">
+                <th:block th:if="${resenas.empty}">[[#{resena.vacia}]]</th:block>
+                <th:block th:unless="${resenas.empty}">
+                    <span th:replace="~{carrito/ficha-fragmentos :: estrellas(${promedio})}"></span>
+                    <span th:text="#{resena.resumen(${#numbers.formatDecimal(promedio,1,1)}, ${resenas.size()})}"></span>
+                </th:block>
+            </a>
+            <p class="fs-4 fw-bold mb-2" th:text="|₡ ${#numbers.formatDecimal(prenda.precio,1,2)}|"></p>
+            <p class="mb-3" th:text="${prenda.descripcion}"></p>
+            <th:block sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')">
+                <th:block th:unless="${registro.cantidades.empty}">
+                    <form th:replace="~{carrito/ficha-fragmentos :: selector(${registro}, 'ficha')}"></form>
+                </th:block>
+                <p th:if="${registro.cantidades.empty}" class="text-danger" th:text="#{carrito.agotado}"></p>
+            </th:block>
+        </div>
+    </div>
+    <section id="resenas" class="border-top pt-3 mt-4" aria-labelledby="titulo-resenas">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <h2 id="titulo-resenas" th:text="#{resena.titulo}"></h2>
+                <p class="d-flex align-items-center flex-wrap gap-2 mb-0 small" th:unless="${resenas.empty}">
+                    <span th:replace="~{carrito/ficha-fragmentos :: estrellas(${promedio})}"></span>
+                    <span th:text="#{resena.resumen(${#numbers.formatDecimal(promedio,1,1)}, ${resenas.size()})}"></span>
+                </p>
+            </div>
+            <button th:if="${puedePublicar}" type="button" class="btn btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#publicar-resena" th:text="#{resena.escribir}"></button>
+        </div>
+        <th:block th:if="${puedePublicar}">
+            <div th:replace="~{carrito/ficha-fragmentos :: formularioResena('publicar-resena', #{resena.escribir}, @{/resena/{prenda}(prenda=${id})}, ${null})}"></div>
+        </th:block>
+        <p class="small text-body-secondary" sec:authorize="hasRole('CLIENTE')"
+           th:if="${!puedePublicar and !tieneResena}" th:text="#{resena.requiereCompra}"></p>
+        <p th:if="${resenas.empty}" th:text="#{resena.vacia}"></p>
+        <article class="card p-3 mb-2" th:each="opinion : ${resenas}"
+                 th:with="propia=${opinion.usuario == idUsuario}">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <strong th:text="${propia} ? #{resena.propia} : #{resena.autor(${opinion.usuario})}"></strong>
+                <small th:text="${#temporals.format(opinion.fecha, 'dd/MM/yyyy')}"></small>
+            </div>
+            <p class="mb-1">
+                <span th:replace="~{carrito/ficha-fragmentos :: estrellas(${opinion.calificacion})}"></span>
+                <span class="visually-hidden" th:text="#{resena.nota(${opinion.calificacion})}"></span>
+            </p>
+            <p class="mb-1 comentario-resena" th:text="${opinion.comentario}"></p>
+            <div class="d-flex gap-2">
+                <th:block sec:authorize="hasRole('CLIENTE')" th:if="${propia}">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                            th:attr="data-bs-target=|#editar-resena-${opinion.id}|" th:text="#{accion.modificar}"></button>
+                    <div th:replace="~{carrito/ficha-fragmentos :: formularioResena(|editar-resena-${opinion.id}|, #{resena.editar}, @{/resena/{prenda}/{resena}/modificar(prenda=${id}, resena=${opinion.id})}, ${opinion})}"></div>
+                </th:block>
+                <th:block th:if="${propia or esAdministrador}">
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                            th:attr="data-bs-target=|#borrar-resena-${opinion.id}|" th:text="#{accion.eliminar}"></button>
+                    <div class="modal fade" tabindex="-1" th:id="|borrar-resena-${opinion.id}|"
+                         th:attr="aria-labelledby=|borrar-resena-titulo-${opinion.id}|">
+                        <div class="modal-dialog"><div class="modal-content">
+                            <form method="post" th:action="@{/resena/{prenda}/{resena}/eliminar(prenda=${id}, resena=${opinion.id})}">
+                                <div class="modal-header">
+                                    <h2 class="modal-title h5" th:id="|borrar-resena-titulo-${opinion.id}|" th:text="#{resena.eliminar}"></h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+                                </div>
+                                <div class="modal-body" th:text="#{resena.confirmarEliminar}"></div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" th:text="#{accion.cerrar}"></button>
+                                    <button type="submit" class="btn btn-danger" th:text="#{accion.eliminar}"></button>
+                                </div>
+                            </form>
+                        </div></div>
+                    </div>
+                </th:block>
+            </div>
+        </article>
+    </section>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+<script th:src="@{/js/variantes.js}" defer></script>
+</body>
+</html>

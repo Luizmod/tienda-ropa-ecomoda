@@ -23,6 +23,7 @@ public class CategoriaController {
 
     @GetMapping("/listado")
     public String listado(Model modelo) {
+        modelo.addAttribute("seccionCatalogo", "categorias");
         modelo.addAttribute("registros", servicio.getCategorias());
         return "categoria/listado";
     }
@@ -30,13 +31,13 @@ public class CategoriaController {
     @GetMapping("/nuevo")
     public String nuevo(Model modelo) {
         modelo.addAttribute("categoria", new Categoria());
-        return "categoria/modifica";
+        return formulario(modelo);
     }
 
     @GetMapping("/modificar/{id}")
     public String editar(@PathVariable Long id, Model modelo) {
         modelo.addAttribute("categoria", servicio.consultar(id));
-        return "categoria/modifica";
+        return formulario(modelo);
     }
 
     @PostMapping("/guardar")
@@ -44,16 +45,21 @@ public class CategoriaController {
             RedirectAttributes atributos, Locale idioma) {
         if (resultado.hasErrors()) {
             modelo.addAttribute("error", mensajes.getMessage("categoria.invalida", null, idioma));
-            return "categoria/modifica";
+            return formulario(modelo);
         }
         try {
             servicio.save(categoria);
         } catch (DataIntegrityViolationException ex) {
             modelo.addAttribute("error", mensajes.getMessage("categoria.duplicada", null, idioma));
-            return "categoria/modifica";
+            return formulario(modelo);
         }
         atributos.addFlashAttribute("todoOk", mensajes.getMessage("categoria.guardada", null, idioma));
         return LISTADO;
+    }
+
+    private String formulario(Model modelo) {
+        modelo.addAttribute("seccionCatalogo", "categorias");
+        return "categoria/modifica";
     }
 
     @PostMapping("/eliminar/{id}")

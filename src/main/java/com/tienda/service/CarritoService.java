@@ -2,6 +2,7 @@ package com.tienda.service;
 
 import com.tienda.domain.Inventario;
 import com.tienda.domain.LineaCarrito;
+import com.tienda.domain.Talla;
 import com.tienda.dto.LineaCarritoVista;
 import com.tienda.repository.InventarioRepository;
 import com.tienda.repository.LineaCarritoRepository;
@@ -22,10 +23,6 @@ public class CarritoService {
     private final InventarioRepository inventario;
     private final UsuarioRepository usuarios;
 
-    public List<Inventario> catalogo() {
-        return inventario.findAllByOrderByPrendaNombreAscTallaAsc();
-    }
-
     public List<LineaCarritoVista> listar(Long idUsuario) {
         return lineas.listarPorUsuario(idUsuario);
     }
@@ -44,11 +41,12 @@ public class CarritoService {
     }
 
     @Transactional
-    public void agregar(Long idUsuario, Long idPrenda, String talla) {
+    public void agregar(Long idUsuario, Long idPrenda, String talla, int unidades) {
+        validarCantidad(unidades);
         bloquearUsuario(idUsuario);
-        Inventario variante = buscarVariante(idPrenda, talla);
+        Inventario variante = buscarVariante(idPrenda, tallaNueva(talla));
         LineaCarrito linea = buscarOCrearLinea(idUsuario, variante);
-        long cantidad = (long) linea.getCantidad() + 1;
+        long cantidad = (long) linea.getCantidad() + unidades;
         validarExistencias(cantidad, variante);
         linea.cambiarCantidad((int) cantidad);
         lineas.save(linea);
@@ -80,10 +78,11 @@ public class CarritoService {
         return vista(idLinea, buscarVarianteInvitado(-idLinea), cantidad);
     }
 
-    public void agregarInvitado(CarritoInvitado carrito, Long idPrenda, String talla) {
-        Inventario variante = buscarVariante(idPrenda, talla);
+    public void agregarInvitado(CarritoInvitado carrito, Long idPrenda, String talla, int unidades) {
+        validarCantidad(unidades);
+        Inventario variante = buscarVariante(idPrenda, tallaNueva(talla));
         Long idInventario = variante.getIdInventario();
-        long cantidad = (long) carrito.cantidades.getOrDefault(idInventario, 0) + 1;
+        long cantidad = (long) carrito.cantidades.getOrDefault(idInventario, 0) + unidades;
         validarExistencias(cantidad, variante);
         carrito.cantidades.put(idInventario, (int) cantidad);
     }
@@ -149,6 +148,13 @@ public class CarritoService {
     private LineaCarrito buscarLinea(Long idUsuario, Long idLinea) {
         return lineas.findByIdLineaAndIdUsuario(idLinea, idUsuario)
                 .orElseThrow(() -> new CarritoException("carrito.linea.inexistente"));
+    }
+
+    private String tallaNueva(String talla) {
+        if (!Talla.valida(talla)) {
+            throw new CarritoException("carrito.variante.inexistente");
+        }
+        return Talla.normalizar(talla);
     }
 
     private Inventario buscarVariante(Long idPrenda, String talla) {

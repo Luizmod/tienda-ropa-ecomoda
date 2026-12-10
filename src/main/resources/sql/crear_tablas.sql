@@ -222,7 +222,7 @@ CREATE TABLE IF NOT EXISTS resena (
         REFERENCES usuario (id_usuario) ON DELETE RESTRICT,
     CONSTRAINT fk_resena_prenda FOREIGN KEY (id_prenda)
         REFERENCES prenda (id_prenda) ON DELETE RESTRICT,
-    CONSTRAINT ck_resena_calificacion CHECK (calificacion BETWEEN 1 AND 5)
+    CONSTRAINT ck_resena_calificacion_0_5 CHECK (calificacion BETWEEN 0 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lista_deseos (

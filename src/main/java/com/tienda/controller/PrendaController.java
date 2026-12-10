@@ -1,11 +1,11 @@
 package com.tienda.controller;
 
+import com.tienda.domain.Talla;
 import com.tienda.dto.PrendaFormulario;
 import com.tienda.service.CategoriaService;
 import com.tienda.service.ImagenLocalService.ImagenException;
 import com.tienda.service.PrendaService;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -21,15 +21,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/prenda")
 @RequiredArgsConstructor
 public class PrendaController {
-    private static final String LISTADO = "redirect:/prenda/listado";
+    private static final String LISTADO = "redirect:/admin/inventario";
     private final PrendaService servicio;
     private final CategoriaService categorias;
     private final MessageSource mensajes;
 
     @GetMapping("/listado")
-    public String listar(Model modelo) {
-        modelo.addAttribute("registros", servicio.listar());
-        return "prenda/listado";
+    public String listar() {
+        return LISTADO;
     }
 
     @GetMapping({"/nuevo", "/modificar/{id}"})
@@ -71,7 +70,10 @@ public class PrendaController {
     private String formulario(Long id, Model modelo) {
         modelo.addAttribute("id", id);
         modelo.addAttribute("categorias", categorias.getCategorias());
-        modelo.addAttribute("variantes", id == null ? List.of() : servicio.variantes(id));
+        modelo.addAttribute("seccionCatalogo", "prendas");
+        if (id == null) {
+            modelo.addAttribute("tallas", Talla.OPCIONES);
+        }
         modelo.addAttribute("imagenActual", id == null ? null : servicio.imagenActual(id));
         return "prenda/modifica";
     }

@@ -2,12 +2,11 @@ package com.tienda.service;
 
 import com.tienda.domain.Inventario;
 import com.tienda.domain.Prenda;
+import com.tienda.domain.Talla;
 import com.tienda.dto.PrendaFormulario;
 import com.tienda.repository.CategoriaRepository;
 import com.tienda.repository.InventarioRepository;
 import com.tienda.repository.PrendaRepository;
-import java.util.List;
-import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,16 +26,8 @@ public class PrendaService {
     private final InventarioRepository inventario;
     private final ImagenLocalService imagenes;
 
-    public List<Prenda> listar() {
-        return prendas.findAllByOrderByNombreAsc();
-    }
-
     public PrendaFormulario formulario(Long id) {
         return prendas.findById(id).map(PrendaFormulario::new).orElseThrow(PrendaService::noEncontrada);
-    }
-
-    public List<Inventario> variantes(Long id) {
-        return inventario.findByPrendaIdPrendaOrderByTallaAsc(id);
     }
 
     public String imagenActual(Long id) {
@@ -58,7 +49,7 @@ public class PrendaService {
                 formulario.precio(), imagen);
         prendas.save(prenda);
         if (formulario.cantidad() != null) {
-            String talla = formulario.talla().strip().toUpperCase(Locale.ROOT);
+            String talla = Talla.normalizar(formulario.talla());
             var variante = inventario.findByPrendaIdPrendaAndTalla(prenda.getIdPrenda(), talla)
                     .orElseGet(() -> new Inventario(prenda, talla));
             variante.actualizarCantidad(formulario.cantidad());
@@ -69,7 +60,7 @@ public class PrendaService {
     @Transactional
     public void eliminar(Long id) {
         var prenda = prendas.bloquearPorId(id).orElseThrow(PrendaService::noEncontrada);
-        inventario.deleteAll(variantes(id));
+        inventario.deleteAll(inventario.findByPrendaIdPrendaOrderByTallaAsc(id));
         inventario.flush();
         prendas.delete(prenda);
         if (prenda.getRutaImagen() != null) {

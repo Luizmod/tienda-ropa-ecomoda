@@ -29,21 +29,19 @@
                aria-describedby="imagen-ayuda">
         <p id="imagen-ayuda" class="form-text" th:text="#{prenda.imagen.ayuda}"></p>
     </div>
-    <fieldset class="border rounded p-3 mb-3">
+    <fieldset th:if="${id == null}" class="border rounded p-3 mb-3">
         <legend class="float-none w-auto px-2 fs-6" th:text="#{producto.existencias}"></legend>
-        <ul th:unless="${variantes.empty}" class="list-inline">
-            <li class="list-inline-item badge text-bg-light" th:each="variante : ${variantes}"
-                th:text="|${variante.talla} · ${variante.cantidad}|"></li>
-        </ul>
-        <p class="form-text" th:text="#{prenda.variante.ayuda}"></p>
         <div class="row">
             <div class="col-sm">
                 <label for="talla" class="form-label" th:text="#{carrito.talla}"></label>
-                <input id="talla" class="form-control" th:field="*{talla}" maxlength="20" th:required="${id == null}">
+                <select id="talla" class="form-select" th:field="*{talla}" required>
+                    <option value="" th:text="#{catalogo.elegirTalla}"></option>
+                    <option th:each="talla : ${tallas}" th:value="${talla}" th:text="${talla}"></option>
+                </select>
             </div>
             <div class="col-sm">
                 <label for="cantidad" class="form-label" th:text="#{carrito.cantidad}"></label>
-                <input id="cantidad" type="number" min="0" class="form-control" th:field="*{cantidad}" th:required="${id == null}">
+                <input id="cantidad" type="number" min="0" class="form-control" th:field="*{cantidad}" required>
             </div>
         </div>
     </fieldset>

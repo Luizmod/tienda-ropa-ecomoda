@@ -27,8 +27,13 @@
         <button class="btn btn-outline-secondary" th:text="#{credenciales.salir}"></button>
     </form>
 </div>
-<nav th:fragment="pestanas" class="nav nav-tabs perfil-pestanas my-4" th:attr="aria-label=#{credenciales.perfil}">
-    <a class="nav-link active" th:href="@{/perfil}" th:text="#{credenciales.datos}"></a>
+<nav th:fragment="pestanas(seccion)" class="nav nav-tabs perfil-pestanas my-4" th:attr="aria-label=#{credenciales.perfil}">
+    <a class="nav-link" th:classappend="${seccion == 'datos'} ? 'active' : ''"
+       th:attr="aria-current=${seccion == 'datos'} ? 'page' : ${null}"
+       th:href="@{/perfil}" th:text="#{credenciales.datos}"></a>
+    <a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:classappend="${seccion == 'ordenes'} ? 'active' : ''"
+       th:attr="aria-current=${seccion == 'ordenes'} ? 'page' : ${null}"
+       th:href="@{/perfil/ordenes}" th:text="#{pedido.ordenes}"></a>
     <a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:href="@{/direccion/listado}" th:text="#{nav.direcciones}"></a>
     <a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:href="@{/metodopago/listado}" th:text="#{nav.metodosPago}"></a>
     <a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:href="@{/consulta/listado}" th:text="#{nav.consultas}"></a>

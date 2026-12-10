@@ -1,6 +1,7 @@
 package com.tienda.dto;
 
 import com.tienda.domain.Prenda;
+import com.tienda.domain.Talla;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
@@ -20,6 +21,6 @@ public record PrendaFormulario(
 
     public boolean varianteValida() {
         boolean tieneTalla = talla != null && !talla.isBlank();
-        return tieneTalla == (cantidad != null);
+        return tieneTalla ? cantidad != null && Talla.valida(talla) : cantidad == null;
     }
 }

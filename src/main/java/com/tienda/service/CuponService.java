@@ -3,6 +3,8 @@ package com.tienda.service;
 import com.tienda.domain.Cupon;
 import com.tienda.dto.CuponFormulario;
 import com.tienda.repository.CuponRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +38,11 @@ public class CuponService {
         }
         return repositorio.findByCodigoAndActivoTrueAndFechaVencimientoGreaterThanEqual(normalizado, LocalDate.now())
                 .filter(cupon -> cupon.getIdUsuario() == null || cupon.getIdUsuario().equals(idUsuario));
+    }
+
+    public BigDecimal calcularDescuento(Cupon cupon, BigDecimal subtotal) {
+        return cupon == null ? BigDecimal.ZERO : subtotal.multiply(cupon.getPorcentaje()).movePointLeft(2)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     public Cupon consultar(Long idCupon) {
