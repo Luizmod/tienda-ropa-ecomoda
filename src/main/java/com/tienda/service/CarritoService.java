@@ -180,10 +180,6 @@ public class CarritoService {
                 .orElseThrow(() -> new CarritoException("carrito.usuario.inexistente"));
     }
 
-    public void agregar(Long idUsuario, Long idPrenda, String talla) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
     public static final class CarritoInvitado implements Serializable {
         private static final long serialVersionUID = 1L;
         // Solo se conservan identificadores de inventario y cantidades en la sesión.

@@ -26,6 +26,32 @@
                     <p class="small" th:text="${prenda.descripcion}"></p>
                     <div class="catalogo-datos align-items-center mt-auto">
                         <strong th:text="|₡ ${#numbers.formatDecimal(prenda.precio,1,2)}|"></strong>
+                        <button th:if="${registro.disponible()}" sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')"
+                                type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                th:attr="data-bs-target=|#compra-${prenda.idPrenda}|" th:text="#{carrito.agregar}"></button>
+                        <span th:unless="${registro.disponible()}" class="text-danger small" th:text="#{carrito.agotado}"></span>
+                    </div>
+                </div>
+            </div>
+            <th:block sec:authorize="hasAnyRole('ANONYMOUS', 'CLIENTE')" th:if="${registro.disponible()}">
+                <div class="modal fade" tabindex="-1" th:id="|compra-${prenda.idPrenda}|"
+                     th:attr="aria-labelledby=|compra-titulo-${prenda.idPrenda}|">
+                    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title h5" th:id="|compra-titulo-${prenda.idPrenda}|" th:text="${prenda.nombre}"></h2>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accion.cerrar}"></button>
+                        </div>
+                        <div class="modal-body" th:insert="~{carrito/ficha-fragmentos :: selector(${registro}, 'catalogo')}"></div>
+                    </div></div>
+                </div>
+            </th:block>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+<script th:src="@{/js/variantes.js}" defer></script>
+</body>
+</html>
                         <div class="d-flex align-items-center gap-2">
                             <form sec:authorize="hasRole('CLIENTE')" method="post" th:action="@{/listadeseos/agregar}" class="m-0">
                                 <input type="hidden" name="idPrenda" th:value="${prenda.idPrenda}">
