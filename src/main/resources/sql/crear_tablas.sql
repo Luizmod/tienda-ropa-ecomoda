@@ -234,9 +234,26 @@ CREATE TABLE IF NOT EXISTS lista_deseos (
     CONSTRAINT uk_deseos_usuario_variante UNIQUE (id_usuario, id_prenda, talla),
     CONSTRAINT fk_deseos_usuario FOREIGN KEY (id_usuario)
         REFERENCES usuario (id_usuario) ON DELETE RESTRICT,
-    CONSTRAINT fk_deseos_inventario FOREIGN KEY (id_prenda, talla)
-        REFERENCES inventario (id_prenda, talla) ON DELETE RESTRICT
+    CONSTRAINT fk_deseos_prenda FOREIGN KEY (id_prenda)
+        REFERENCES prenda (id_prenda) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Actualiza instalaciones que guardaban cada deseo como una variante de inventario.
+SET @ddl_deseos = IF(
+    EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE constraint_schema = DATABASE() AND table_name = 'lista_deseos'
+            AND constraint_name = 'fk_deseos_inventario' AND constraint_type = 'FOREIGN KEY'
+    ),
+    'ALTER TABLE lista_deseos DROP FOREIGN KEY fk_deseos_inventario,
+        ADD CONSTRAINT fk_deseos_prenda FOREIGN KEY (id_prenda)
+        REFERENCES prenda (id_prenda) ON DELETE RESTRICT',
+    'DO 0'
+);
+
+PREPARE ddl_deseos FROM @ddl_deseos;
+EXECUTE ddl_deseos;
+DEALLOCATE PREPARE ddl_deseos;
 
 CREATE TABLE IF NOT EXISTS preferencia_notificacion (
     id_usuario BIGINT NOT NULL,

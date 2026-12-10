@@ -27,4 +27,7 @@ public interface InventarioRepository extends JpaRepository<Inventario, Long> {
     Optional<Inventario> findByIdInventario(Long idInventario);
 
     List<Inventario> findByPrendaIdPrendaOrderByTallaAsc(Long idPrenda);
+
+    List<Inventario> findByPrendaIdPrendaInAndCantidadGreaterThanOrderByTallaAsc(
+            Collection<Long> prendas, int cantidad);
 }

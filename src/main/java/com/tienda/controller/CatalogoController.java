@@ -1,11 +1,13 @@
 package com.tienda.controller;
 
 import com.tienda.service.InventarioService;
+import com.tienda.service.ListaDeseosService;
 import com.tienda.service.ResenaService;
 import com.tienda.service.ResenaService.Resena;
 import com.tienda.service.UsuarioAutenticado;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,11 +20,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class CatalogoController {
     private final InventarioService inventario;
+    private final ListaDeseosService deseos;
     private final ResenaService resenas;
     private final MessageSource mensajes;
 
     @GetMapping("/catalogo/listado")
-    public String catalogo(@RequestParam(required = false) Long categoria, Model modelo) {
+    public String catalogo(@RequestParam(required = false) Long categoria,
+            @AuthenticationPrincipal UsuarioAutenticado usuario, Model modelo) {
         var prendas = inventario.listado();
         if (categoria != null) {
             prendas = prendas.stream().filter(registro -> registro.prenda().getCategoria() != null
@@ -32,6 +36,7 @@ public class CatalogoController {
                     modelo.addAttribute("categoriaNombre", registro.prenda().getCategoria().getNombre()));
         }
         modelo.addAttribute("prendas", prendas);
+        modelo.addAttribute("prendasGuardadas", prendasGuardadas(usuario));
         return "carrito/catalogo";
     }
 
@@ -43,6 +48,7 @@ public class CatalogoController {
         Long cliente = usuario == null ? null : usuario.getIdUsuario();
         boolean propia = opiniones.stream().anyMatch(opinion -> Objects.equals(opinion.usuario(), cliente));
         modelo.addAttribute("registro", registro);
+        modelo.addAttribute("prendasGuardadas", prendasGuardadas(usuario));
         modelo.addAttribute("resenas", opiniones);
         modelo.addAttribute("promedio", opiniones.stream().mapToInt(Resena::calificacion).average().orElse(0));
         modelo.addAttribute("idUsuario", cliente);
@@ -89,5 +95,9 @@ public class CatalogoController {
     private boolean tieneRol(UsuarioAutenticado usuario, String rol) {
         return usuario != null && usuario.getAuthorities().stream()
                 .anyMatch(autoridad -> autoridad.getAuthority().equals("ROLE_" + rol));
+    }
+
+    private Set<Long> prendasGuardadas(UsuarioAutenticado usuario) {
+        return tieneRol(usuario, "CLIENTE") ? deseos.prendasGuardadas(usuario.getIdUsuario()) : Set.of();
     }
 }

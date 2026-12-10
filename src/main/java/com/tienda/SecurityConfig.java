@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/resena/*/*/eliminar").hasAnyRole("CLIENTE", "ADMIN")
                 .requestMatchers("/resena/**").hasRole("CLIENTE")
                 .requestMatchers("/carrito/compra", "/carrito/compra/**", "/carrito/cupon", "/carrito/cupon/**",
-                        "/consulta/**", "/direccion/**", "/metodopago/**", "/perfil/ordenes", "/perfil/ordenes/**")
+                        "/consulta/**", "/direccion/**", "/metodopago/**", "/listadeseos/**", "/perfil/ordenes", "/perfil/ordenes/**")
                         .hasRole("CLIENTE")
                 .requestMatchers("/carrito/**").hasAnyRole("ANONYMOUS", "CLIENTE")
                 .requestMatchers(HttpMethod.GET, "/promocion/listado", "/cupon/listado").permitAll()

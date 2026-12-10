@@ -1,3 +1,16 @@
+<form th:fragment="deseo(idPrenda, origen)" method="post" th:action="@{/listadeseos/actualizar}"
+      th:with="guardada=${prendasGuardadas.contains(idPrenda)}" class="m-0">
+    <input type="hidden" name="idPrenda" th:value="${idPrenda}">
+    <input type="hidden" name="origen" th:value="${origen}">
+    <input type="hidden" name="categoria" th:if="${categoriaId != null}" th:value="${categoriaId}">
+    <input type="hidden" name="guardar" th:value="${!guardada}">
+    <button type="submit" class="btn btn-outline-danger btn-sm"
+            th:title="${guardada} ? #{deseos.retirar} : #{deseos.agregar}"
+            th:attr="aria-label=#{deseos.titulo},aria-pressed=${guardada}">
+        <i class="fa-heart" th:classappend="${guardada} ? 'fa-solid' : 'fa-regular'" aria-hidden="true"></i>
+    </button>
+</form>
+
 <th:block th:fragment="foto(prenda)">
     <img th:unless="${#strings.isEmpty(prenda.rutaImagen)}" th:src="@{${prenda.rutaImagen}}"
          th:alt="${prenda.nombre}" loading="lazy">

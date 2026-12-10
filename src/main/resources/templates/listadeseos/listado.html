@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
-    <head>
-    <th:block th:replace="~{general/fragmentos :: head}"></th:block>
-    <title th:text="#{deseos.tituloPagina}">Lista de deseos - EcoModa</title>
-    <style>
+<head th:replace="~{general/fragmentos :: head(tituloPagina=#{deseos.tituloPagina}, estilosPagina=~{:: estilos})}">
+    <style th:fragment="estilos">
         body {
             background-color: #f7f4ee !important;
         }
@@ -102,15 +100,27 @@
                         <div class="deseo-titulo" th:text="${item.prenda.nombre}">Prenda</div>
                         <div class="deseo-meta">
                             <span th:text="'₡' + ${#numbers.formatDecimal(item.prenda.precio, 1, 'POINT', 0, 'COMMA')}">₡28.000</span>
-                            · <span><span th:text="#{deseos.talla}">Talla</span> <strong th:text="${item.talla}">M</strong></span>
+                            <span th:unless="${item.talla.empty}"> · <span th:text="#{deseos.talla}">Talla</span>
+                                <strong th:text="${item.talla}">M</strong></span>
+                            <span th:if="${item.tallasDisponibles.empty}" class="d-block text-danger"
+                                  th:text="#{carrito.agotado}"></span>
                         </div>
                     </div>
 
-                    <div class="d-flex gap-2">
-                        <form method="post" th:action="@{/listadeseos/mover/{id}(id=${item.idDeseo})}">
-                            <input type="hidden" name="idPrenda" th:value="${item.prenda.idPrenda}">
-                            <input type="hidden" name="talla" th:value="${item.talla}">
-                            <button type="submit" class="btn-mover" th:text="#{deseos.moverCarrito}">Mover al carrito</button>
+                    <div class="d-flex flex-wrap align-items-end gap-2">
+                        <form th:unless="${item.tallasDisponibles.empty}" method="post"
+                              th:action="@{/listadeseos/mover/{id}(id=${item.idDeseo})}"
+                              class="d-flex flex-wrap align-items-end gap-2">
+                            <div>
+                                <label th:for="|deseo-talla-${item.idDeseo}|" class="form-label mb-1"
+                                       th:text="#{deseos.talla}"></label>
+                                <select class="form-select form-select-sm" th:id="|deseo-talla-${item.idDeseo}|"
+                                        name="talla" required>
+                                    <option th:each="talla : ${item.tallasDisponibles}" th:value="${talla}"
+                                            th:selected="${talla == item.talla}" th:text="${talla}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-mover" th:text="#{carrito.agregar}"></button>
                         </form>
 
                         <form method="post" th:action="@{/listadeseos/eliminar/{id}(id=${item.idDeseo})}">
