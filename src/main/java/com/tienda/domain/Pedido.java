@@ -10,8 +10,7 @@ public class Pedido {
 
     public enum Estado {
         PENDIENTE,
-        CONFIRMADO,
-        PREPARANDO,
+        PROCESANDO,
         ENVIADO,
         ENTREGADO,
         CANCELADO
@@ -31,14 +30,18 @@ public class Pedido {
     @Column(name = "id_metodo_pago", nullable = false)
     private Long idMetodoPago;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(
+        nullable = false,
+        precision = 14,
+        scale = 2
+    )
     private BigDecimal total;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 12)
     private Estado estado = Estado.PENDIENTE;
 
-    @Column(name = "fecha_creacion")
+    @Column(name = "fecha", nullable = false)
     private LocalDateTime fechaCreacion;
 
     @PrePersist
