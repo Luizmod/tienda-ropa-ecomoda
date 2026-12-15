@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{usuario/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+    <h1 th:text="#{pedido.ordenes}"></h1>
+    <p th:if="${pedidos.empty}" th:text="#{pedido.sinPedidosAdmin}"></p>
+    <div class="table-responsive" th:unless="${pedidos.empty}">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col" th:text="#{pedido.orden}"></th>
+                    <th scope="col" th:text="#{pedido.fecha}"></th>
+                    <th scope="col" th:text="#{pedido.estado}"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pedido : ${pedidos.content}">
+                    <th scope="row">
+                        <a th:href="@{/admin/pedidos/{id}(id=${pedido.idPedido})}"
+                           th:text="#{pedido.numero(${pedido.idPedido})}"></a>
+                    </th>
+                    <td><time th:datetime="${pedido.fechaCreacion}"
+                              th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></time></td>
+                    <td th:text="${#messages.msg('pedido.estado.' + pedido.estado.name())}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex gap-3">
+        <a th:if="${pedidos.hasPrevious()}" th:href="@{/admin/pedidos(pagina=${pedidos.number - 1})}"
+           th:text="#{pedido.paginaAnterior}"></a>
+        <a th:if="${pedidos.hasNext()}" th:href="@{/admin/pedidos(pagina=${pedidos.number + 1})}"
+           th:text="#{pedido.paginaSiguiente}"></a>
+    </div>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body>
+</html>

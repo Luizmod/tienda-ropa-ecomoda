@@ -3,11 +3,14 @@ package com.tienda.service;
 import com.tienda.domain.Cupon;
 import com.tienda.domain.Inventario;
 import com.tienda.domain.MetodoPago.Tipo;
+import com.tienda.domain.Pedido;
+import com.tienda.domain.Pedido.Estado;
 import com.tienda.service.CarritoService.CarritoException;
 import com.tienda.repository.DireccionEnvioRepository;
 import com.tienda.repository.InventarioRepository;
 import com.tienda.repository.LineaCarritoRepository;
 import com.tienda.repository.MetodoPagoRepository;
+import com.tienda.repository.PedidoRepository;
 import com.tienda.repository.PrendaRepository;
 import com.tienda.repository.UsuarioRepository;
 import java.math.BigDecimal;
@@ -32,6 +35,7 @@ public class PedidoService {
     private final UsuarioRepository usuarios;
     private final DireccionEnvioRepository direcciones;
     private final MetodoPagoRepository metodos;
+    private final PedidoRepository pedidos;
     private final CuponService cupones;
     private final JdbcClient jdbc;
 
@@ -45,10 +49,12 @@ public class PedidoService {
 
     @Transactional(readOnly = true)
     public Orden consultar(Long usuario, Long id) {
-        var orden = jdbc.sql("""
-                SELECT id_pedido, fecha, estado, total FROM pedido
+        var datos = jdbc.sql("""
+                SELECT id_pedido, fecha, estado, total, id_direccion, id_metodo_pago FROM pedido
                 WHERE id_pedido = :id AND id_usuario = :usuario
-                """).param("id", id).param("usuario", usuario).query(PedidoService::resumen).optional()
+                """).param("id", id).param("usuario", usuario)
+                .query((fila, numero) -> new DatosPedido(resumen(fila, numero),
+                        fila.getLong("id_direccion"), fila.getLong("id_metodo_pago"))).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         var articulos = jdbc.sql("""
                 SELECT d.id_prenda, p.nombre, d.talla, d.cantidad, d.precio_unitario
@@ -57,7 +63,7 @@ public class PedidoService {
                 """).param("id", id).query((fila, numero) -> new Articulo(fila.getLong("id_prenda"),
                 fila.getString("nombre"), fila.getString("talla"), fila.getInt("cantidad"),
                 fila.getBigDecimal("precio_unitario"))).list();
-        return new Orden(orden, articulos);
+        return new Orden(datos.resumen(), articulos, datos.direccion(), datos.metodo());
     }
 
     private static Resumen resumen(ResultSet fila, int numero) throws SQLException {
@@ -78,10 +84,7 @@ public class PedidoService {
     @Transactional
     public Long confirmar(Long usuario, Long direccion, Long metodo, String codigoCupon) {
         usuarios.bloquearPorId(usuario).orElseThrow(() -> new CarritoException("carrito.usuario.inexistente"));
-        if (direcciones.findByIdDireccionAndUsuarioIdUsuario(direccion, usuario).isEmpty()
-                || metodos.findByIdMetodoPagoAndUsuarioIdUsuario(metodo, usuario).isEmpty()) {
-            throw new CarritoException("pedido.datosInvalidos");
-        }
+        validarDatos(usuario, direccion, metodo);
 
         var carrito = lineas.findByIdUsuarioOrderByIdPrendaAscTallaAsc(usuario);
         if (carrito.isEmpty()) {
@@ -122,25 +125,69 @@ public class PedidoService {
                     .param("talla", variante.getTalla()).param("cantidad", detalle.cantidad())
                     .param("precio", detalle.precio()).update();
         }
-       lineas.deleteAll(carrito);
+        lineas.deleteAll(carrito);
+        registrarEstado(pedido, Estado.PENDIENTE);
+        return pedido;
+    }
 
-// Registrar el estado inicial del pedido
-jdbc.sql("""
-        INSERT INTO seguimiento_pedido
-        (id_pedido, estado)
-        VALUES (:pedido, :estado)
-        """)
-        .param("pedido", pedido)
-        .param("estado", "PENDIENTE")
-        .update();
+    @Transactional
+    public void editar(Long usuario, Long id, Long direccion, Long metodo) {
+        Pedido pedido = bloquearPendiente(usuario, id);
+        validarDatos(usuario, direccion, metodo);
+        pedido.setIdDireccion(direccion);
+        pedido.setIdMetodoPago(metodo);
+    }
 
-return pedido;
+    @Transactional
+    public void cancelar(Long usuario, Long id) {
+        Pedido pedido = bloquearPendiente(usuario, id);
+        devolverInventario(id);
+        pedido.setEstado(Estado.CANCELADO);
+        registrarEstado(id, Estado.CANCELADO);
+    }
+
+    void devolverInventario(Long id) {
+        // El pedido conserva su detalle y la variante se recupera si fue retirada del inventario.
+        jdbc.sql("""
+                INSERT INTO inventario (id_prenda, talla, cantidad)
+                SELECT detalle.id_prenda, detalle.talla, detalle.cantidad
+                FROM pedido_detalle detalle
+                WHERE detalle.id_pedido = :id
+                ORDER BY detalle.id_prenda, detalle.talla
+                ON DUPLICATE KEY UPDATE cantidad = inventario.cantidad + detalle.cantidad
+                """).param("id", id).update();
+    }
+
+    private Pedido bloquearPendiente(Long usuario, Long id) {
+        Pedido pedido = pedidos.bloquearPedidoDelCliente(id, usuario)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (pedido.getEstado() != Estado.PENDIENTE) {
+            throw new CarritoException("pedido.soloPendiente");
+        }
+        return pedido;
+    }
+
+    private void validarDatos(Long usuario, Long direccion, Long metodo) {
+        if (direcciones.findByIdDireccionAndUsuarioIdUsuario(direccion, usuario).isEmpty()
+                || metodos.findByIdMetodoPagoAndUsuarioIdUsuario(metodo, usuario).isEmpty()) {
+            throw new CarritoException("pedido.datosInvalidos");
+        }
+    }
+
+    private void registrarEstado(Long id, Estado estado) {
+        jdbc.sql("""
+                INSERT INTO seguimiento_pedido (id_pedido, estado)
+                VALUES (:pedido, :estado)
+                """).param("pedido", id).param("estado", estado.name()).update();
     }
 
     public record Resumen(Long id, LocalDateTime fecha, String estado, BigDecimal total) {
     }
 
-    public record Orden(Resumen resumen, List<Articulo> articulos) {
+    private record DatosPedido(Resumen resumen, Long direccion, Long metodo) {
+    }
+
+    public record Orden(Resumen resumen, List<Articulo> articulos, Long direccion, Long metodo) {
     }
 
     public record Articulo(Long idPrenda, String nombre, String talla, int cantidad, BigDecimal precioUnitario) {

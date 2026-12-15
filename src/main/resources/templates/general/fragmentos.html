@@ -61,6 +61,7 @@
                         <a class="nav-link" th:href="@{/carrito/listado}"><i class="fa-solid fa-cart-shopping me-1" aria-hidden="true"></i> [[#{carrito.verCarrito}]]</a>
                     </li>
                     <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/consulta/listado}" th:text="#{nav.consultas}"></a></li>
+                    <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/pedidos}" th:text="#{pedido.ordenes}"></a></li>
                     <li class="nav-item px-2" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/consulta/listado}" th:text="#{nav.consultas}"></a></li>
                     <li class="nav-item px-2" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/direccion/listado}" th:text="#{nav.direcciones}"></a></li>
                     <li class="nav-item px-2" sec:authorize="hasRole('CLIENTE')"><a class="nav-link" th:href="@{/metodopago/listado}" th:text="#{nav.metodosPago}"></a></li>

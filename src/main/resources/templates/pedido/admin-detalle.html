@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{usuario/fragmentos :: head}"></head>
+<body>
+<header th:replace="~{general/fragmentos :: header}"></header>
+<main class="container py-4">
+    <a th:href="@{/admin/pedidos}" th:text="#{pedido.volverOrdenes}"></a>
+    <h1 class="mt-2" th:text="#{pedido.numero(${pedido.idPedido})}"></h1>
+    <section th:replace="~{usuario/fragmentos :: mensajes}"></section>
+    <p>
+        <span th:text="#{pedido.estado}"></span>
+        <strong th:text="${#messages.msg('pedido.estado.' + pedido.estado.name())}"></strong>
+    </p>
+    <form class="row g-3 align-items-end" th:unless="${estados.empty}"
+          th:action="@{/admin/pedidos/{id}/estado(id=${pedido.idPedido})}" method="post">
+        <div class="col-sm-auto">
+            <label class="form-label" for="estado" th:text="#{pedido.nuevoEstado}"></label>
+            <select class="form-select" id="estado" name="estado" required>
+                <option value="" th:text="#{pedido.seleccionarEstado}"></option>
+                <option th:each="estado : ${estados}" th:value="${estado.name()}"
+                        th:text="${#messages.msg('pedido.estado.' + estado.name())}"></option>
+            </select>
+        </div>
+        <div class="col-sm-auto">
+            <button type="submit" class="btn btn-primary" th:text="#{pedido.actualizarEstado}"></button>
+        </div>
+    </form>
+    <p th:if="${estados.empty}" th:text="#{pedido.estadoFinal}"></p>
+</main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
+</body>
+</html>

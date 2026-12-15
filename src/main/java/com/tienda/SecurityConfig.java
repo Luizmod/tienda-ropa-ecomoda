@@ -28,6 +28,8 @@ public class SecurityConfig {
                 .requestMatchers("/", "/login", "/registro/nuevo", "/registro/guardar",
                         "/css/**", "/js/**", "/img/**", "/fav/**", "/webjars/**", "/error").permitAll()
                 .requestMatchers("/catalogo/**").permitAll()
+                .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/seguimiento").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/pedidos/*/seguimiento").hasRole("CLIENTE")
                 .requestMatchers(HttpMethod.POST, "/resena/*/*/eliminar").hasAnyRole("CLIENTE", "ADMIN")
                 .requestMatchers("/resena/**").hasRole("CLIENTE")
                 .requestMatchers("/carrito/compra", "/carrito/compra/**", "/carrito/cupon", "/carrito/cupon/**",
