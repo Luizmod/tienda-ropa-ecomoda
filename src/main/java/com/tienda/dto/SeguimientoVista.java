@@ -1,3 +1,4 @@
+
 package com.tienda.dto;
 
 import com.tienda.domain.Pedido;
@@ -10,7 +11,6 @@ public record SeguimientoVista(
     Long idSeguimiento,
     Long idPedido,
     Pedido.Estado estado,
-    String detalle,
     LocalDateTime fecha
 
 ) {
@@ -22,7 +22,6 @@ public record SeguimientoVista(
                 seguimiento.getIdSeguimiento(),
                 seguimiento.getPedido().getIdPedido(),
                 seguimiento.getEstado(),
-                seguimiento.getDetalle(),
                 seguimiento.getFecha()
         );
     }
