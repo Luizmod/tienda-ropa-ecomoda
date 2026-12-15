@@ -122,8 +122,19 @@ public class PedidoService {
                     .param("talla", variante.getTalla()).param("cantidad", detalle.cantidad())
                     .param("precio", detalle.precio()).update();
         }
-        lineas.deleteAll(carrito);
-        return pedido;
+       lineas.deleteAll(carrito);
+
+// Registrar el estado inicial del pedido
+jdbc.sql("""
+        INSERT INTO seguimiento_pedido
+        (id_pedido, estado)
+        VALUES (:pedido, :estado)
+        """)
+        .param("pedido", pedido)
+        .param("estado", "PENDIENTE")
+        .update();
+
+return pedido;
     }
 
     public record Resumen(Long id, LocalDateTime fecha, String estado, BigDecimal total) {
