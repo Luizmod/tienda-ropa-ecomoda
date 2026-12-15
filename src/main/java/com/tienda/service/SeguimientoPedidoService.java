@@ -20,7 +20,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class SeguimientoPedidoService {
 
     private final PedidoRepository pedidos;
-
     private final SeguimientoPedidoRepository seguimientos;
 
     public SeguimientoPedidoService(
@@ -31,14 +30,14 @@ public class SeguimientoPedidoService {
         this.seguimientos = seguimientos;
     }
 
+    // Consultar el historial de seguimiento de un pedido
     @Transactional(readOnly = true)
     public List<SeguimientoVista> historial(
             Long idPedido,
             Long idUsuario) {
 
         if (pedidos.findByIdPedidoAndIdUsuario(
-                idPedido,
-                idUsuario).isEmpty()) {
+                idPedido, idUsuario).isEmpty()) {
 
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
@@ -55,6 +54,7 @@ public class SeguimientoPedidoService {
                 .toList();
     }
 
+    // Actualizar el estado de un pedido
     @Transactional
     public SeguimientoVista cambiarEstado(
             Long idPedido,
@@ -69,21 +69,18 @@ public class SeguimientoPedidoService {
                 );
 
         Pedido.Estado actual = pedido.getEstado();
-
         Pedido.Estado nuevo = request.estado();
 
+        // Validar las transiciones permitidas
         boolean valido = switch (actual) {
 
             case PENDIENTE ->
-                nuevo == Pedido.Estado.CONFIRMADO
+                nuevo == Pedido.Estado.PROCESANDO
                 || nuevo == Pedido.Estado.CANCELADO;
 
-            case CONFIRMADO ->
-                nuevo == Pedido.Estado.PREPARANDO
+            case PROCESANDO ->
+                nuevo == Pedido.Estado.ENVIADO
                 || nuevo == Pedido.Estado.CANCELADO;
-
-            case PREPARANDO ->
-                nuevo == Pedido.Estado.ENVIADO;
 
             case ENVIADO ->
                 nuevo == Pedido.Estado.ENTREGADO;
@@ -99,17 +96,19 @@ public class SeguimientoPedidoService {
             );
         }
 
+        // Actualizar el estado del pedido
         pedido.setEstado(nuevo);
+        pedidos.save(pedido);
 
+        // Registrar el cambio en el historial
         SeguimientoPedido seguimiento =
                 new SeguimientoPedido();
 
         seguimiento.setPedido(pedido);
         seguimiento.setEstado(nuevo);
-        seguimiento.setDetalle(request.detalle());
 
-        return SeguimientoVista.de(
-                seguimientos.save(seguimiento)
-        );
+        seguimiento = seguimientos.save(seguimiento);
+
+        return SeguimientoVista.de(seguimiento);
     }
 }
