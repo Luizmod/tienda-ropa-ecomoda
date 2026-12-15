@@ -12,29 +12,19 @@ public class SeguimientoPedido {
     @Column(name = "id_seguimiento")
     private Long idSeguimiento;
 
-    @ManyToOne(
-            fetch = FetchType.LAZY,
-            optional = false
-    )
-    @JoinColumn(
-            name = "id_pedido",
-            nullable = false
-    )
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_pedido", nullable = false)
     private Pedido pedido;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 12)
     private Pedido.Estado estado;
 
-    @Column(length = 500)
-    private String detalle;
-
-    @Column(nullable = false)
+    @Column(name = "fecha", nullable = false)
     private LocalDateTime fecha;
 
     @PrePersist
     public void inicializar() {
-
         if (fecha == null) {
             fecha = LocalDateTime.now();
         }
@@ -58,14 +48,6 @@ public class SeguimientoPedido {
 
     public void setEstado(Pedido.Estado estado) {
         this.estado = estado;
-    }
-
-    public String getDetalle() {
-        return detalle;
-    }
-
-    public void setDetalle(String detalle) {
-        this.detalle = detalle;
     }
 
     public LocalDateTime getFecha() {
